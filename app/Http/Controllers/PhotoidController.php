@@ -1,86 +1,88 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Support\Facades\Auth;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
+/**
+ * Stores one JSON value in a shop metafield (photoId.custom_key).
+ */
 class PhotoidController extends Controller
 {
+    private const NAMESPACE = 'photoId';
+    private const KEY = 'custom_key';
 
-    public function create(Request $request)
+    public function index(): View
     {
-        // Get the authenticated shop
-        $shop = Auth::user();
-    
-        // Example data to store in metafield
-        $data = [
-            'example_field' => 'example_value',
-            // Add other fields as needed
-        ];
-    
-        // Create metafield data from your data
-        $metafieldData = [
-            'namespace' => 'photoId',
-            'key' => 'custom_key',
-            'value' => json_encode($data), // Converting the data to JSON string
-            'type' => 'json'
-        ];
-    
-        // Create the metafield
-        $response = $shop->api()->rest('POST', '/admin/metafields.json', [
-            'metafield' => $metafieldData
-        ]);
-    
-        return response()->json($response);
+        $metafield = $this->findMetafield();
+
+        return view('welcome', ['data' => $metafield ? json_decode($metafield['value'], true) : null]);
     }
-    
-    public function index()
-    {
-        // Get the authenticated shop
-        $shop = Auth::user();
 
-        // Retrieve metafields
-        $response = $shop->api()->rest('GET', '/admin/metafields.json');
-        $metafields = $response['body']['metafields'];
-        $desiredMetafield = collect($metafields)->first(function ($metafield) {
-            return $metafield['namespace'] === 'photoId' && $metafield['key'] === 'custom_key';
-        });
-        if ($desiredMetafield) {
-            $data = json_decode($desiredMetafield['value'], true); // Convert JSON string back to an array
-        } else {
-            $data = '';
+    /** Create the metafield with example data, unless the shop already has it. */
+    public function create(): JsonResponse
+    {
+        if ($existing = $this->findMetafield()) {
+            return response()->json(['message' => 'The metafield already exists.', 'id' => $existing['id']]);
         }
-        return view('welcome',compact('data'));
-    
-        // return response()->json($data);
+
+        return $this->result($this->shop()->api()->rest('POST', '/admin/metafields.json', [
+            'metafield' => [
+                'namespace' => self::NAMESPACE,
+                'key' => self::KEY,
+                'type' => 'json',
+                'value' => json_encode(['m_id' => 'EXAMPLE-ID', 'name' => $this->shop()->name]),
+            ],
+        ]));
     }
 
-    public function updateMetafieldData()
+    /** Update the metafield of the current shop with the values m_id and name. */
+    public function updateMetafieldData(Request $request): JsonResponse
     {
-        // Get the authenticated shop
-        $shop = Auth::user();
-
-        // Find the specific metafield ID to update
-        $metafieldId = 36380733178163;
-        $updatedData = [
-            'm_id' => 'G-57890f2',
-            'name' => 'uniquete-design.myshopify.com',
-        ];;
-
-        // Update metafield data
-        $metafieldData = [
-            'id' => $metafieldId,
-            'value' => json_encode($updatedData),
-            'type' => 'json' // Ensure the correct type is specified
-        ];
-
-        // Update the metafield
-        $response = $shop->api()->rest('PUT', "/admin/metafields/{$metafieldId}.json", [
-            'metafield' => $metafieldData
+        $values = $request->validate([
+            'm_id' => 'required|string|max:100',
+            'name' => 'required|string|max:255',
         ]);
 
-        return response()->json($response);
+        if (! $metafield = $this->findMetafield()) {
+            return response()->json(['message' => 'No metafield found. Create it first.'], 404);
+        }
+
+        return $this->result($this->shop()->api()->rest('PUT', "/admin/metafields/{$metafield['id']}.json", [
+            'metafield' => ['id' => $metafield['id'], 'type' => 'json', 'value' => json_encode($values)],
+        ]));
     }
 
+    private function shop()
+    {
+        return Auth::user();
+    }
+
+    private function findMetafield(): ?array
+    {
+        $response = $this->shop()->api()->rest('GET', '/admin/metafields.json', [
+            'namespace' => self::NAMESPACE,
+            'key' => self::KEY,
+        ]);
+
+        foreach ($response['body']['metafields'] ?? [] as $metafield) {
+            if ($metafield['namespace'] === self::NAMESPACE && $metafield['key'] === self::KEY) {
+                return ['id' => $metafield['id'], 'value' => $metafield['value']];
+            }
+        }
+
+        return null;
+    }
+
+    private function result(array $response): JsonResponse
+    {
+        if (! empty($response['errors'])) {
+            return response()->json(['message' => 'Shopify did not accept the request.'], 502);
+        }
+
+        return response()->json(['metafield' => $response['body']['metafield'] ?? null]);
+    }
 }
