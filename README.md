@@ -4,6 +4,8 @@
 
 A Shopify app built with Laravel that adds a required agreement checkbox to the cart and works with shop metafields through the Shopify Admin API.
 
+**[Open live demo](https://mohsin-azhar024.github.io/Portfolio-Moshin-Azhar/demo-photoid.html)** (simulated shop that runs in the browser, no Shopify account needed)
+
 ![PHP](https://img.shields.io/badge/PHP-8.1+-777BB4?logo=php&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-10-FF2D20?logo=laravel&logoColor=white)
 ![Shopify](https://img.shields.io/badge/Shopify-App-7AB55C?logo=shopify&logoColor=white)
