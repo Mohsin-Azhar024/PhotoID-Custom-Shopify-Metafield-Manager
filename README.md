@@ -1,4 +1,6 @@
-# PhotoID: Shopify Checkout Consent App
+# PhotoID: Shopify Metafield Manager
+
+![PhotoID: Shopify Metafield Manager](Gemini_Generated_Image_5d527ceafe7e6b9b.jpeg)
 
 A Shopify app built with Laravel that adds a required agreement checkbox to the cart and works with shop metafields through the Shopify Admin API.
 
