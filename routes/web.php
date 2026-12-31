@@ -22,12 +22,10 @@ Route::middleware(['verify.shopify'])->group(function () {
         }
     })->name('login');
 
-    Route::get('/', function () {
-        return view('welcome');
-    })->name('home');
+    Route::get('/', [PhotoidController::class, 'index'])->name('home');
 
     Route::get('/metafields', [PhotoidController::class, 'create']);
-Route::get('/getmetafields', [PhotoidController::class, 'index']);
-Route::get('/updateMetafieldData', [PhotoidController::class, 'updateMetafieldData']);
+    Route::get('/getmetafields', [PhotoidController::class, 'index']);
+    Route::get('/updateMetafieldData', [PhotoidController::class, 'updateMetafieldData']);
 
 });
