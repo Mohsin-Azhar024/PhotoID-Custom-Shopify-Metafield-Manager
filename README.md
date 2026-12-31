@@ -35,9 +35,9 @@ flowchart TD
 | Route | Purpose |
 | --- | --- |
 | `/` | App home inside the Shopify admin |
-| `/metafields` | Create a JSON metafield in the `photoId` namespace |
+| `/metafields` | Create a JSON metafield in the `photoId` namespace with an example value, unless it already exists |
 | `/getmetafields` | Read the metafield and show it in the app |
-| `/updateMetafieldData` | Update a stored metafield |
+| `/updateMetafieldData?m_id=...&name=...` | Check both values and update the metafield of the current shop |
 
 ## Where to look in the code
 
@@ -47,6 +47,7 @@ flowchart TD
 | `extensions/photoid-ext/assets/party-button.js` | Cart checkbox, popup and checkout control |
 | `extensions/photoid-ext/blocks/` | Theme app extension block |
 | `routes/web.php` | Protected app routes |
+| `tests/Feature/MetafieldTest.php` | Tests for reading, creating and updating the metafield |
 
 ## Getting started
 
@@ -70,9 +71,17 @@ php artisan serve
 
 Never commit real API credentials.
 
+## Tests
+
+```bash
+php artisan test
+```
+
+The tests use a simulated Shopify API, so no shop and no credentials are needed.
+
 ## Status
 
-This is a development version. The metafield values and the metafield ID in the controller are sample data; the next step is a settings form so that merchants can edit them.
+This is a development version. The next step is a settings form so that merchants can edit the metafield values.
 
 ## Author
 
