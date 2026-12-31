@@ -5,8 +5,8 @@
     <p>You are: {{ $shopDomain ?? Auth::user()->name }}</p>
 
     @if($data)
-        <b>Measurement ID: {{ $data['m_id'] }}</b><br/>
-        <b>Shop Name: {{ $data['name'] }}</b>
+        <b>Measurement ID: {{ $data['m_id'] ?? 'not set' }}</b><br/>
+        <b>Shop Name: {{ $data['name'] ?? 'not set' }}</b>
     @else
         <p>No data found.</p>
     @endif
